@@ -5,9 +5,9 @@
 # It is not recommended for use beyond testing scenarios.
 ##############################################################################
 
-FROM quay.io/fedora/fedora@sha256:7011f51bd8089d345be42d41f0aa3190d258823528852a5e7ec976fe2fd20f53
+FROM quay.io/fedora/fedora@sha256:ec61e465dfe1564a25464c78f4ab08deea77f1fb21081bc9ad3b2ec0b43e5db3
 MAINTAINER Luke Hinds <lhinds@redhat.com>
-LABEL version="1.2.0" description="Keylime - Bootstrapping and Maintaining Trust in the Cloud"
+LABEL version="1.3.0" description="Keylime - Bootstrapping and Maintaining Trust in the Cloud"
 
 # environment variables
 ARG BRANCH=master
@@ -78,8 +78,14 @@ RUN dnf makecache && \
   dnf clean all && \
   rm -rf /var/cache/dnf/*
 
-# Install cargo dependencies
-RUN cargo install cargo-tarpaulin
+# Install a pinned cargo-tarpaulin version, so that the coverage results in
+# CI do not diverge from the results obtained with local test runs.
+#
+# The version must support the profraw format emitted by the rustc/LLVM in
+# this image: LLVM 23 (rustc 1.100+) requires tarpaulin >= 0.37.2.  Keep this
+# in sync with the minimum version enforced by tests/run.sh in the
+# rust-keylime repository.
+RUN cargo install cargo-tarpaulin --locked --version 0.38.1
 
 # Move tarpaulin to be available for all users
 RUN cp /root/.cargo/bin/cargo-tarpaulin /usr/bin
